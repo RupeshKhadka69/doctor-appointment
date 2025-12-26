@@ -172,9 +172,14 @@ exports.listPendingForDoctor = async (req, res) => {
 
     const doctor = await Doctor.findOne({ userId: user._id });
     if (!doctor)
-      return res.status(404).json({ error: "Doctor profile not found for user" });
+      return res
+        .status(404)
+        .json({ error: "Doctor profile not found for user" });
 
-    const list = await AppointmentRequest.find({ doctor: doctor._id, status: "pending" })
+    const list = await AppointmentRequest.find({
+      doctor: doctor._id,
+      status: "pending",
+    })
       .populate("patient", "name email")
       .populate("doctor", "name department");
 
