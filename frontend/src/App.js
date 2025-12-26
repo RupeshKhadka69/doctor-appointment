@@ -5,20 +5,27 @@ import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import RequestAppointment from "./pages/RequestAppointment";
 import MyAppointments from "./pages/MyAppointments";
-import { fetchAppointments } from "./services/api";
+import { fetchAppointments, fetchDoctorDashboard } from "./services/api";
 import { setToken, clearToken, getUserFromToken } from "./services/auth";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboard from "./pages/AdminDashboard";
-import DoctorAppointments from "./pages/DoctorAppointments";
+import DoctorDashboard from "./pages/DoctorDashboard";
 
 function AppRouter() {
   const [appointments, setAppointments] = useState([]);
   const [user, setUser] = useState(null);
+  const [doctorProfile, setDoctorProfile] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const tokenUser = getUserFromToken();
     if (tokenUser) setUser(tokenUser);
+    // if doctor, fetch doctor profile/dashboard
+    if (tokenUser && tokenUser.role === "doctor") {
+      fetchDoctorDashboard()
+        .then((res) => setDoctorProfile(res.doctor || null))
+        .catch((err) => console.error("Failed to load doctor dashboard", err));
+    }
     fetchAppointments()
       .then(setAppointments)
       .catch((err) => console.error(err));
@@ -30,13 +37,24 @@ function AppRouter() {
     // redirect based on role
     const role = loggedUser?.role || getUserFromToken()?.role;
     if (role === "admin") navigate("/admin");
-    else if (role === "doctor") navigate("/doctor");
-    else navigate("/patient");
+    else if (role === "doctor") {
+      // fetch doctor profile/dashboard then go to doctor dashboard
+      fetchDoctorDashboard()
+        .then((res) => {
+          setDoctorProfile(res.doctor || null);
+          navigate("/doctor");
+        })
+        .catch((err) => {
+          console.error("Failed to load doctor dashboard", err);
+          navigate("/doctor");
+        });
+    } else navigate("/patient");
   }
 
   function handleLogout() {
     clearToken();
     setUser(null);
+    setDoctorProfile(null);
     navigate("/");
   }
 
@@ -133,7 +151,7 @@ function AppRouter() {
           path="/doctor"
           element={
             <ProtectedRoute allowedRoles={["doctor"]}>
-              <DoctorAppointments />
+              <DoctorDashboard />
             </ProtectedRoute>
           }
         />

@@ -58,6 +58,19 @@ export function fetchScheduledRequests() {
     .then((res) => res.data);
 }
 
+// doctor-scoped endpoints
+export function fetchPendingRequestsForDoctor() {
+  return api.get("/api/appointment-requests/pending").then((res) => res.data);
+}
+
+export function fetchScheduledRequestsForDoctor() {
+  return api.get("/api/appointment-requests/scheduled").then((res) => res.data);
+}
+
+export function scheduleNextForDoctor() {
+  return api.post("/api/doctors/schedule-next").then((res) => res.data);
+}
+
 export function completeRequest(id) {
   return api
     .patch(`/api/appointments/requests/${id}/complete`)
@@ -65,3 +78,7 @@ export function completeRequest(id) {
 }
 
 export default api;
+
+export function fetchDoctorDashboard() {
+  return api.get("/api/doctors/dashboard").then((res) => res.data);
+}

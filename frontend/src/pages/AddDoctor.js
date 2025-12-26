@@ -13,6 +13,8 @@ export default function AddDoctor() {
     try {
       const payload = {
         name: data.name,
+        email: data.email,
+        password: data.password,
         department: data.department,
         startTime: data.startTime,
         endTime: data.endTime,
@@ -35,6 +37,26 @@ export default function AddDoctor() {
           <label>Name</label>
           <input {...register("name", { required: true })} />
           {errors.name && <span>Name required</span>}
+        </div>
+        <div>
+          <label>Email</label>
+          <input
+            {...register("email", {
+              required: true,
+              pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+            })}
+            placeholder="doctor@example.com"
+          />
+          {errors.email && <span>Valid email required</span>}
+        </div>
+        <div>
+          <label>Password</label>
+          <input
+            type="password"
+            {...register("password", { required: true, minLength: 6 })}
+            placeholder="min 6 characters"
+          />
+          {errors.password && <span>Password (min 6 chars)</span>}
         </div>
         <div>
           <label>Department</label>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { fetchScheduledRequests, completeRequest } from "../services/api";
 
-export default function DoctorAppointments() {
+export default function DoctorAppointments({ doctor }) {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -43,6 +43,12 @@ export default function DoctorAppointments() {
   return (
     <div>
       <h2>Scheduled Requests</h2>
+      {doctor && (
+        <div style={{ marginBottom: 12 }}>
+          <strong>Doctor:</strong> {doctor.name}{" "}
+          <small>({doctor.department})</small>
+        </div>
+      )}
       {requests.length === 0 ? (
         <p>No scheduled requests.</p>
       ) : (
