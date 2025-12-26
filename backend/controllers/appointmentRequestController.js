@@ -142,10 +142,54 @@ exports.listMineRequests = async (req, res) => {
 // List scheduled requests (for doctors) so they can act on them
 exports.listScheduledRequests = async (req, res) => {
   try {
-    const list = await AppointmentRequest.find({ status: "scheduled" })
+    const user = req.user;
+    if (!user) return res.status(401).json({ error: "Authorization required" });
+
+    // find doctor for this user
+    const doctor = await Doctor.findOne({ userId: user._id });
+    if (!doctor)
+      return res
+        .status(404)
+        .json({ error: "Doctor profile not found for user" });
+
+    const list = await AppointmentRequest.find({
+      doctor: doctor._id,
+      status: "scheduled",
+    })
       .populate("patient", "name email")
       .populate("doctor", "name department");
     res.json(list);
+  } catch (err) {
+    res.status(500).json({ error: "Server error", details: err.message });
+  }
+};
+
+// New: List pending requests for the authenticated doctor
+exports.listPendingForDoctor = async (req, res) => {
+  try {
+    const user = req.user;
+    if (!user) return res.status(401).json({ error: "Authorization required" });
+
+    const doctor = await Doctor.findOne({ userId: user._id });
+    if (!doctor)
+      return res.status(404).json({ error: "Doctor profile not found for user" });
+
+    const list = await AppointmentRequest.find({ doctor: doctor._id, status: "pending" })
+      .populate("patient", "name email")
+      .populate("doctor", "name department");
+
+    const sorted = sortAppointmentRequests(list);
+    res.json(sorted);
+  } catch (err) {
+    res.status(500).json({ error: "Server error", details: err.message });
+  }
+};
+
+// New: List scheduled requests for the authenticated doctor (wrapper)
+exports.listScheduledForDoctor = async (req, res) => {
+  try {
+    // reuse existing scheduled logic which already scopes by user
+    return exports.listScheduledRequests(req, res);
   } catch (err) {
     res.status(500).json({ error: "Server error", details: err.message });
   }
@@ -164,6 +208,17 @@ exports.completeRequest = async (req, res) => {
     const { id } = req.params;
     const reqDoc = await AppointmentRequest.findById(id);
     if (!reqDoc) return res.status(404).json({ error: "Request not found" });
+
+    // ensure doctor owns this request
+    const doctor = await Doctor.findOne({ userId: user._id });
+    if (!doctor)
+      return res
+        .status(404)
+        .json({ error: "Doctor profile not found for user" });
+    if (String(reqDoc.doctor) !== String(doctor._id))
+      return res
+        .status(403)
+        .json({ error: "Cannot complete requests for other doctors" });
 
     // Only allow transition from 'scheduled' -> 'completed'
     if (reqDoc.status === "completed")

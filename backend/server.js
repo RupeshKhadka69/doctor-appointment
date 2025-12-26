@@ -7,6 +7,7 @@ const appointmentsRouter = require("./routes/appointments");
 const authRouter = require("./routes/auth");
 const doctorsRouter = require("./routes/doctors");
 const adminRouter = require("./routes/admin");
+const appointmentRequestsRouter = require("./routes/appointmentRequests");
 
 const app = express();
 app.use(cors());
@@ -16,6 +17,7 @@ app.use("/api/appointments", appointmentsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/doctors", doctorsRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/appointment-requests", appointmentRequestsRouter);
 
 const PORT = process.env.PORT || 5000;
 const MONGO_URI =

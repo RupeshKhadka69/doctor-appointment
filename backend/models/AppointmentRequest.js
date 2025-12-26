@@ -21,6 +21,9 @@ const AppointmentRequestSchema = new mongoose.Schema(
     },
     notes: { type: String },
     preferredDate: { type: Date },
+    // when scheduled, record assigned slot start/end on the request
+    scheduledAt: { type: Date },
+    scheduledEnd: { type: Date },
     completedAt: { type: Date },
     requestedAt: { type: Date, default: Date.now },
   },

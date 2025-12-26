@@ -7,6 +7,21 @@ const controller = require("../controllers/doctorController");
 // POST /api/doctors - add a doctor (admin only)
 router.post("/", auth, requireRole("admin"), controller.addDoctor);
 
+// GET /api/doctors/dashboard - doctor dashboard (doctor only)
+router.get(
+  "/dashboard",
+  auth,
+  requireRole("doctor"),
+  controller.doctorDashboard
+);
+// POST /api/doctors/schedule-next - schedule next pending request for this doctor
+router.post(
+  "/schedule-next",
+  auth,
+  requireRole("doctor"),
+  controller.scheduleNext
+);
+
 // GET /api/doctors - list doctors (authenticated users)
 router.get("/", auth, controller.getDoctors);
 
