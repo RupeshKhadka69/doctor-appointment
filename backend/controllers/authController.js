@@ -1,4 +1,4 @@
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
@@ -7,7 +7,13 @@ const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 
 function generateToken(user) {
   return jwt.sign(
-    { userId: user._id, role: user.role, tokenVersion: user.tokenVersion },
+    {
+      userId: user._id,
+      role: user.role,
+      tokenVersion: user.tokenVersion,
+      email: user.email,
+      name: user.name,
+    },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN }
   );
@@ -16,16 +22,21 @@ function generateToken(user) {
 exports.register = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
+    console.log("name", name);
     if (!name || !email || !password)
       return res.status(400).json({ error: "Missing fields" });
     const existing = await User.findOne({ email });
-    if (existing)
+    console.log("existing", existing);
+    if (existing) {
       return res.status(400).json({ error: "Email already in use" });
+    }
 
     const hashed = await bcrypt.hash(password, 10);
+    console.log("hashed", hashed);
     const user = new User({ name, email, password: hashed, role });
+    console.log("userrr", user);
     await user.save();
-
+    console.log("user", user);
     const token = generateToken(user);
     const safe = {
       _id: user._id,

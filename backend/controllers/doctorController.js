@@ -1,6 +1,6 @@
 const Doctor = require("../models/Doctor");
 const User = require("../models/User");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const AppointmentRequest = require("../models/AppointmentRequest");
 
 const SALT_ROUNDS = 10;

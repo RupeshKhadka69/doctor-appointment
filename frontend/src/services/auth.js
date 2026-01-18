@@ -32,5 +32,5 @@ export function getUserFromToken() {
   const payload = decodeToken(token);
   if (!payload) return null;
   // payload should contain userId and role per backend
-  return { userId: payload.userId, role: payload.role };
+  return { userId: payload.userId, role: payload.role, email: payload.email , name: payload.name};
 }

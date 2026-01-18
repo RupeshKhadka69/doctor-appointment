@@ -24,26 +24,22 @@ export default function AdminOverview() {
   if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
 
   return (
-    <div style={{ display: "flex", gap: 16, marginBottom: 12 }}>
-      <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 6 }}>
-        <div style={{ fontSize: 12, color: "#666" }}>Total doctors</div>
-        <div style={{ fontSize: 20, fontWeight: "bold" }}>
-          {stats.totalDoctors}
-        </div>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="rounded-lg border p-4">
+        <p className="text-sm text-muted-foreground">Total doctors</p>
+        <p className="text-2xl font-semibold">{stats.totalDoctors}</p>
       </div>
 
-      <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 6 }}>
-        <div style={{ fontSize: 12, color: "#666" }}>Appointments today</div>
-        <div style={{ fontSize: 20, fontWeight: "bold" }}>
-          {stats.appointmentsToday}
-        </div>
+      <div className="rounded-lg border p-4">
+        <p className="text-sm text-muted-foreground">Appointments today</p>
+        <p className="text-2xl font-semibold">{stats.appointmentsToday}</p>
       </div>
 
-      <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 6 }}>
-        <div style={{ fontSize: 12, color: "#666" }}>Emergency pending</div>
-        <div style={{ fontSize: 20, fontWeight: "bold", color: "#b71c1c" }}>
+      <div className="rounded-lg border p-4">
+        <p className="text-sm text-muted-foreground">Emergency pending</p>
+        <p className="text-2xl font-semibold text-red-600">
           {stats.emergencyCount}
-        </div>
+        </p>
       </div>
     </div>
   );

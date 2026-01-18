@@ -10,14 +10,23 @@ import { setToken, clearToken, getUserFromToken } from "./services/auth";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboard from "./pages/AdminDashboard";
 import DoctorDashboard from "./pages/DoctorDashboard";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Calendar, Clock, User, Stethoscope, CalendarPlus } from "lucide-react"
+// import "./index.css"
+import Navbar from "./components/Navbar";
+import Home from "./pages/Home";
 
 function AppRouter() {
   const [appointments, setAppointments] = useState([]);
   const [user, setUser] = useState(null);
   const [doctorProfile, setDoctorProfile] = useState(null);
   const navigate = useNavigate();
+   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    console.log("hello")
     const tokenUser = getUserFromToken();
     if (tokenUser) setUser(tokenUser);
     // if doctor, fetch doctor profile/dashboard
@@ -28,7 +37,8 @@ function AppRouter() {
     }
     fetchAppointments()
       .then(setAppointments)
-      .catch((err) => console.error(err));
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
   }, []);
 
   function handleAuth(loggedUser, token) {
@@ -61,50 +71,22 @@ function AppRouter() {
   function handleProfileUpdated(updatedUser) {
     setUser(updatedUser);
   }
-
+console.log("user in appjs:", user);
   return (
-    <div style={{ padding: 20, fontFamily: "Arial, sans-serif" }}>
-      <h1>Smart Doctor Appointment Scheduler</h1>
+    <div className="min-h-screen bg-background">
+      <Navbar user={user} onLogout={handleLogout} />
 
-      <nav style={{ marginBottom: 12 }}>
-        <button onClick={() => navigate("/")}>Home</button>{" "}
-        {!user && (
-          <button onClick={() => navigate("/register")}>Register</button>
-        )}
-        {!user && <button onClick={() => navigate("/login")}>Login</button>}
-        {user && (
-          <button onClick={() => navigate("/request")}>
-            Request Appointment
-          </button>
-        )}
-        {user && (
-          <button onClick={() => navigate("/my")}>My Appointments</button>
-        )}
-        {user && <button onClick={() => navigate("/profile")}>Profile</button>}
-        {user && <button onClick={handleLogout}>Logout</button>}
-      </nav>
+    
+
+
+  
+
 
       <Routes>
         <Route
           path="/"
           element={
-            <div>
-              <h2>Appointments</h2>
-              {appointments.length === 0 ? (
-                <p>No appointments yet.</p>
-              ) : (
-                <ul>
-                  {appointments.map((a) => (
-                    <li key={a._id}>
-                      <strong>{a.patientName}</strong> with{" "}
-                      <em>{a.doctorName}</em> —{" "}
-                      {new Date(a.start).toLocaleString()} to{" "}
-                      {new Date(a.end).toLocaleString()}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <Home user={user} loading={loading} appointments={appointments} />
           }
         />
 
