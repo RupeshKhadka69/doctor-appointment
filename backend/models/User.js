@@ -17,8 +17,24 @@ const UserSchema = new mongoose.Schema(
       default: "patient",
     },
     tokenVersion: { type: Number, default: 0 },
+    notifications: [
+      {
+        message: { type: String, required: true },
+        type: {
+          type: String,
+          enum: ["info", "warning", "alert"],
+          default: "info",
+        },
+        appointmentId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "AppointmentRequest",
+        },
+        read: { type: Boolean, default: false },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model("User", UserSchema);

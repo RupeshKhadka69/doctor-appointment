@@ -8,17 +8,20 @@ const authRouter = require("./routes/auth");
 const doctorsRouter = require("./routes/doctors");
 const adminRouter = require("./routes/admin");
 const appointmentRequestsRouter = require("./routes/appointmentRequests");
+const { initializeMonitoring } = require("./utils/monitoring");
 
 const app = express();
-app.use(cors({
-  origin: "http://localhost:3000",
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  }),
+);
 app.use(express.json());
 
-app.get("/",(req,res)=> {
-  res.json({message:"api running successfully"})
-})
+app.get("/", (req, res) => {
+  res.json({ message: "api running successfully" });
+});
 
 app.use("/api/appointments", appointmentsRouter);
 app.use("/api/auth", authRouter);
@@ -34,6 +37,10 @@ mongoose
   .connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
   .then(() => {
     console.log("Connected to MongoDB");
+
+    // Initialize monitoring services (cron jobs)
+    initializeMonitoring();
+
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   })
   .catch((err) => {

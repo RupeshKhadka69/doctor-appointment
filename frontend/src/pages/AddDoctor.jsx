@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { addDoctor } from "../services/api";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-``
+``;
 export default function AddDoctor() {
   const {
     register,
@@ -33,55 +33,50 @@ export default function AddDoctor() {
 
   return (
     <div>
-     <h3 className="text-xl font-semibold mb-6">Add Doctor</h3>
+      <h3 className="text-xl font-semibold mb-6">Add Doctor</h3>
 
-<form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <div className="space-y-1">
-      <label className="text-sm font-medium">Name</label>
-      <Input {...register("name", { required: true })} />
-    </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <label className="text-sm font-medium">Name</label>
+            <Input {...register("name", { required: true })} />
+          </div>
 
-    <div className="space-y-1">
-      <label className="text-sm font-medium">Email</label>
-      <Input {...register("email", { required: true })} />
-    </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium">Email</label>
+            <Input {...register("email", { required: true })} />
+          </div>
 
-    <div className="space-y-1">
-      <label className="text-sm font-medium">Password</label>
-      <Input type="password" {...register("password")} />
-    </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium">Password</label>
+            <Input type="password" {...register("password")} />
+          </div>
 
-    <div className="space-y-1">
-      <label className="text-sm font-medium">Department</label>
-      <Input {...register("department")} />
-    </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium">Department</label>
+            <Input {...register("department")} />
+          </div>
 
-    <div className="space-y-1">
-      <label className="text-sm font-medium">Start Time</label>
-      <Input placeholder="09:00" {...register("startTime")} />
-    </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium">Start Time</label>
+            <Input type="time" placeholder="09:00" {...register("startTime")} />
+          </div>
 
-    <div className="space-y-1">
-      <label className="text-sm font-medium">End Time</label>
-      <Input placeholder="17:00" {...register("endTime")} />
-    </div>
-  </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium">End Time</label>
+            <Input type="time" placeholder="17:00" {...register("endTime")} />
+          </div>
+        </div>
 
-  <div className="space-y-1 max-w-xs">
-    <label className="text-sm font-medium">Slot Duration</label>
-    <Input
-      type="number"
-      {...register("slotDuration")}
-    />
-  </div>
+        <div className="space-y-1 max-w-xs">
+          <label className="text-sm font-medium">Slot Duration</label>
+          <Input type="number" {...register("slotDuration")} />
+        </div>
 
-  <Button type="submit" variant="outline" disabled={isSubmitting}>
-    Add Doctor
-  </Button>
-</form>
-
-
+        <Button type="submit" variant="outline" disabled={isSubmitting}>
+          Add Doctor
+        </Button>
+      </form>
     </div>
   );
 }

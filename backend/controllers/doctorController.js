@@ -2,6 +2,11 @@ const Doctor = require("../models/Doctor");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const AppointmentRequest = require("../models/AppointmentRequest");
+const {
+  calculateWaitTime,
+  getDoctorQueueStatus,
+} = require("../utils/waitTime");
+const { createNotification } = require("../utils/notifications");
 
 const SALT_ROUNDS = 10;
 
@@ -69,7 +74,7 @@ exports.addDoctor = async (req, res) => {
     // return created doctor (populate userId email & name)
     const populated = await Doctor.findById(doctor._id).populate(
       "userId",
-      "name email"
+      "name email",
     );
     res.status(201).json(populated);
   } catch (err) {
@@ -215,8 +220,8 @@ exports.scheduleNext = async (req, res) => {
             o.start.getTime(),
             o.end.getTime(),
             slot.start.getTime(),
-            slot.end.getTime()
-          )
+            slot.end.getTime(),
+          ),
         );
         if (!conflict) {
           foundSlot = { start: slot.start, end: slot.end };
@@ -254,6 +259,115 @@ exports.scheduleNext = async (req, res) => {
       .populate("doctor", "name department");
 
     res.json(populated);
+  } catch (err) {
+    res.status(500).json({ error: "Server error", details: err.message });
+  }
+};
+
+// Start appointment: Doctor begins seeing a patient
+exports.startAppointment = async (req, res) => {
+  try {
+    const user = req.user;
+    if (!user) return res.status(401).json({ error: "Authorization required" });
+
+    const { id } = req.params;
+
+    // Verify doctor owns this appointment
+    const doctor = await Doctor.findOne({ userId: user._id });
+    if (!doctor) {
+      return res.status(404).json({ error: "Doctor profile not found" });
+    }
+
+    const appointment = await AppointmentRequest.findById(id);
+    if (!appointment) {
+      return res.status(404).json({ error: "Appointment not found" });
+    }
+
+    if (String(appointment.doctor) !== String(doctor._id)) {
+      return res
+        .status(403)
+        .json({ error: "Not authorized to modify this appointment" });
+    }
+
+    if (appointment.status !== "scheduled") {
+      return res
+        .status(400)
+        .json({ error: "Appointment is not in scheduled status" });
+    }
+
+    // Mark as in_progress and set actual start time
+    appointment.status = "in_progress";
+    appointment.actualStartTime = new Date();
+    await appointment.save();
+
+    const populated = await AppointmentRequest.findById(appointment._id)
+      .populate("patient", "name email")
+      .populate("doctor", "name department");
+
+    res.json(populated);
+  } catch (err) {
+    res.status(500).json({ error: "Server error", details: err.message });
+  }
+};
+
+// Complete appointment: Doctor finishes seeing a patient
+exports.completeAppointment = async (req, res) => {
+  try {
+    const user = req.user;
+    if (!user) return res.status(401).json({ error: "Authorization required" });
+
+    const { id } = req.params;
+
+    // Verify doctor owns this appointment
+    const doctor = await Doctor.findOne({ userId: user._id });
+    if (!doctor) {
+      return res.status(404).json({ error: "Doctor profile not found" });
+    }
+
+    const appointment = await AppointmentRequest.findById(id);
+    if (!appointment) {
+      return res.status(404).json({ error: "Appointment not found" });
+    }
+
+    if (String(appointment.doctor) !== String(doctor._id)) {
+      return res
+        .status(403)
+        .json({ error: "Not authorized to modify this appointment" });
+    }
+
+    if (appointment.status !== "in_progress") {
+      return res.status(400).json({ error: "Appointment is not in progress" });
+    }
+
+    // Mark as completed and set actual end time
+    appointment.status = "completed";
+    appointment.actualEndTime = new Date();
+    appointment.completedAt = new Date();
+    await appointment.save();
+
+    const populated = await AppointmentRequest.findById(appointment._id)
+      .populate("patient", "name email")
+      .populate("doctor", "name department");
+
+    res.json(populated);
+  } catch (err) {
+    res.status(500).json({ error: "Server error", details: err.message });
+  }
+};
+
+// Get queue status for this doctor (today's appointments with wait times)
+exports.getQueueStatus = async (req, res) => {
+  try {
+    const user = req.user;
+    if (!user) return res.status(401).json({ error: "Authorization required" });
+
+    const doctor = await Doctor.findOne({ userId: user._id });
+    if (!doctor) {
+      return res.status(404).json({ error: "Doctor profile not found" });
+    }
+
+    const queueStatus = await getDoctorQueueStatus(doctor._id);
+    res.json(queueStatus);
   } catch (err) {
     res.status(500).json({ error: "Server error", details: err.message });
   }

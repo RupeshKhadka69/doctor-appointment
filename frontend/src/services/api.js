@@ -40,6 +40,7 @@ export function addDoctor(data) {
   return api.post("/api/doctors", data).then((res) => res.data);
 }
 
+// api when patient request for appoitment
 export function requestAppointment(data) {
   return api.post("/api/appointments/request", data).then((res) => res.data);
 }
@@ -74,6 +75,29 @@ export function scheduleNextForDoctor() {
 export function completeRequest(id) {
   return api
     .patch(`/api/appointments/requests/${id}/complete`)
+    .then((res) => res.data);
+}
+
+// Wait time and queue tracking endpoints
+export function getWaitTime(appointmentId) {
+  return api
+    .get(`/api/appointment-requests/${appointmentId}/wait-time`)
+    .then((res) => res.data);
+}
+
+export function getDoctorQueueStatus() {
+  return api.get("/api/doctors/queue-status").then((res) => res.data);
+}
+
+export function startAppointment(appointmentId) {
+  return api
+    .post(`/api/doctors/start-appointment/${appointmentId}`)
+    .then((res) => res.data);
+}
+
+export function completeAppointment(appointmentId) {
+  return api
+    .post(`/api/doctors/complete-appointment/${appointmentId}`)
     .then((res) => res.data);
 }
 
