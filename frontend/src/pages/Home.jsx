@@ -38,9 +38,9 @@ const Home = ({user,loading,appointments}) => {
           </div>
           
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight">
-            Smart Doctor Appointment
+           Automated Healthcare Appointment Optimization 
             <br />
-            <span className="text-primary">Scheduler</span>
+            <span className="text-primary">Platform</span>
           </h1>
           
           <p className="text-muted-foreground   text-lg sm:text-xl md:text-2xl max-w-3xl mx-auto mb-10 leading-relaxed">
